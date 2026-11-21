@@ -43,6 +43,18 @@ cp -R tstack/skills/* ~/.codex/skills/    # Codex
   does this with `delegate_task`. Otherwise you need a harness that can run
   those models.
 
+## Fork additions
+
+This fork follows upstream's skills unchanged and adds:
+
+| Skill | Say | What it does |
+|---|---|---|
+| `polish-docs` | "polish docs" | Has Neon write or rewrite docs for people to read, then checks the facts with `sol-loop`. |
+
+`polish-docs` uses `sol-loop`, so install and update them together. It also
+needs Neon on Antigravity. To get it, clone
+`https://github.com/OttawaCloudConsulting/tstack` in the install step above.
+
 ## Make them yours
 
 These are starting points. Edit them. Put personal settings, like which models
