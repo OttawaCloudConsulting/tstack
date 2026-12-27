@@ -6,12 +6,12 @@ description: Use when the user says "polish docs", "polish the docs", or "polish
 # polish-docs
 
 Use this workflow to write documentation for people to read. Neon, the
-writing model on Antigravity (`agy`), writes the text. GPT Sol then checks
-the facts in a `sol-loop`.
+writing model on Antigravity (`agy`), writes the text. A second model, the
+reviewer, then checks the facts in a `sol-loop`.
 
 Neon owns the wording, structure, and style. Do not write or edit the prose
 yourself, even to fix a typo. Your job is to collect the facts, brief Neon,
-run the accuracy check, and carry findings between Sol and Neon.
+run the accuracy check, and carry findings between the reviewer and Neon.
 
 ## Modes
 
@@ -42,8 +42,8 @@ keep:
 - Anything the user said must stay, go, or change.
 
 In Rewrite mode, save a copy of the original to your scratch directory before
-Neon starts. It may be untracked or have uncommitted edits, and Sol needs it
-to check for dropped facts.
+Neon starts. It may be untracked or have uncommitted edits, and the
+reviewer needs it to check for dropped facts.
 
 Do not hand Neon a draft. Your phrasing will leak into its text.
 
@@ -94,7 +94,7 @@ path, acronyms follow the audience rule, and no internal label appears
 unexplained. If it edited other paths, list them for the user. If something
 else fails, send it back to Neon with the fix brief (step 4), listing what
 your check found. Do not fix it yourself. Run these checks before the
-accuracy check, so Sol reviews the final text.
+accuracy check, so the reviewer sees the final text.
 
 ## Writing rules
 
@@ -146,24 +146,34 @@ The decision to use an open read-only role available to all users changed the sc
 ## 3. Accuracy check
 
 When Neon's draft passes your checks, run a `sol-loop` on it. Read
-[sol-loop](../sol-loop/SKILL.md) and follow its model choice, ledger, and
-waiting rules. The overrides below take precedence.
+[sol-loop](../sol-loop/SKILL.md) and follow its reviewer choice, including
+any reviewer model the user names ("polish docs with Astra"). Neon still
+writes. The rules below take precedence.
 
 - The change under review is the document, not a code diff. Approval covers
   the current document.
-- Any fix to a blocker or should needs a new round, even though it is a doc
-  change. A round with only nits ends the loop. Nit fixes that change only
-  wording need no new round.
-- Before sending fixes to Neon, save a copy of the document Sol just
-  reviewed, so you can show Sol what changed. `git diff` does not show an
+- `sol-loop` stops early when edits are docs only. That does not apply here:
+  every edit is a doc edit. Any fix to a blocker or should needs a new round.
+  A round with only nits ends the loop. Nit fixes that change only wording
+  need no new round.
+- Before sending fixes to Neon, save a copy of the document just reviewed, so
+  you can show the reviewer what changed. `git diff` does not show an
   untracked file.
 - Budget: 3 rounds. Extend to 5 while a blocker stays open with evidence, or
   when the user asks.
-- Sol reports. Neon makes every fix in its own words (step 4). You never edit
-  the text, and you do not answer findings on Neon's behalf except to decline
-  out-of-scope ones.
+- Keep a ledger of every finding: id, severity, outcome (`fixed:`,
+  `disagree:`, or `declined:`), and evidence.
+- Do not edit the document or start a second reviewer while a review runs.
+  Wait for the result without polling. A timeout, error, or empty reply is
+  not approval. Cancel that task, confirm it stopped, and restart the round
+  with the ledger.
+- If fixes for findings make the document grow meaningfully, stop and check
+  with the user. Neon's first draft does not count as growth.
+- The reviewer reports. Neon makes every fix in its own words (step 4). You
+  never edit the text, and you do not answer findings on Neon's behalf except
+  to decline out-of-scope ones.
 
-Round 1 brief (Sol gets no history):
+Round 1 brief (the reviewer gets no history):
 
 ```
 Review only. Do not edit, commit, push, comment on PRs, or start subagents.
@@ -186,14 +196,13 @@ VERDICT: APPROVE or CHANGES
 S1 [blocker|should|nit] <path>:<line> <claim>. Fix: <what is wrong and what the sources say> (stable ids)
 ```
 
-Later rounds: send the same brief, the ledger (`fixed:` / `disagree:` /
-`declined:` + evidence), and what changed since the last round. Tell Sol:
-open ids and changed text only. Mark each old id `resolved` or
-`still open: <reason>`.
+Later rounds: send the same brief, the ledger, and what changed since the last
+round. Tell the reviewer: open ids and changed text only. Mark each old id
+`resolved` or `still open: <reason>`.
 
 ## 4. Fixes go to Neon
 
-Check each finding against the sources yourself, as `sol-loop` says. Send
+Check each finding and its severity against the sources yourself. Send
 the ones you agree with to Neon with this fix brief: a fresh `delegate_task`
 in T3, or the native Neon route you used in step 2. Do not resend the draft
 brief.
@@ -210,15 +219,18 @@ Reply with: what you changed for each id, or why you disagree, with evidence.
 ```
 
 Record Neon's answers in the ledger, rerun your checks from step 2, and start
-the next Sol round if one is due. A disagreement Neon backs with evidence is
-a `disagree:` entry for Sol to weigh.
+the next review round if one is due. A disagreement Neon backs with evidence is
+a `disagree:` entry for the reviewer to weigh.
 
 ## 5. Report
 
-Stop when Sol approves the current document, or one that differs from it
-only by wording-only nit fixes, with no blocker or should open. Also stop
-when `sol-loop`'s stuck rule applies. Budget end is not approval.
+Stop when the reviewer approves the current document, or one that differs
+from it only by wording-only nit fixes, with no blocker or should open.
 
-Report: path, mode, Neon model, Sol model, who ran the `sol-loop`, rounds,
-findings fixed and declined, claims left unverified, and anything the user
-should check. Do not commit or push unless the user asked.
+Also stop when a finding is still disputed after two replies, or the budget
+ends. Show both sides in 2-3 lines each and let the user decide. Budget end
+is not approval.
+
+Report: path, mode, writer and reviewer models by the display names the
+harness reports, who ran the `sol-loop`, rounds, findings fixed and declined,
+claims left unverified, and anything the user should check. Do not commit or push unless the user asked.
