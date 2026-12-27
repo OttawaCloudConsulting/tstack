@@ -49,10 +49,10 @@ This fork follows upstream's skills unchanged and adds:
 
 | Skill | Say | What it does |
 |---|---|---|
-| `polish-docs` | "polish docs" | Has Neon write or rewrite docs for people to read, then checks the facts with `sol-loop`. |
+| `polish-docs` | "polish docs" | Has Neon write or rewrite docs for people to read, then has GPT Astra check the facts in a `sol-loop`. |
 
 `polish-docs` uses `sol-loop`, so install and update them together. It also
-needs Neon on Antigravity. To get it, clone
+needs Neon on Antigravity and, unless you name another reviewer, GPT Astra. To get it, clone
 `https://github.com/OttawaCloudConsulting/tstack` in the install step above.
 
 ## Make them yours

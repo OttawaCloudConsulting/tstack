@@ -7,7 +7,7 @@ description: Use when the user says "polish docs", "polish the docs", or "polish
 
 Use this workflow to write documentation for people to read. Neon, the
 writing model on Antigravity (`agy`), writes the text. A second model, the
-reviewer, then checks the facts in a `sol-loop`.
+reviewer (GPT Astra by default), then checks the facts in a `sol-loop`.
 
 Neon owns the wording, structure, and style. Do not write or edit the prose
 yourself, even to fix a typo. Your job is to collect the facts, brief Neon,
@@ -146,10 +146,16 @@ The decision to use an open read-only role available to all users changed the sc
 ## 3. Accuracy check
 
 When Neon's draft passes your checks, run a `sol-loop` on it. Read
-[sol-loop](../sol-loop/SKILL.md) and follow its reviewer choice, including
-any reviewer model the user names ("polish docs with Astra"). Neon still
-writes. The rules below take precedence.
+[sol-loop](../sol-loop/SKILL.md) first. The rules below take precedence.
 
+- Reviewer: the latest GPT Astra at medium reasoning effort, not `sol-loop`'s
+  default. In T3 Code, find the model and its effort option with
+  `orchestrator_capabilities`, and set both on `delegate_task`
+  (`role: "review"`).
+- If the user names another review model ("polish docs with Sol"), use that
+  one, at the effort they name or else its default. Neon still writes.
+- If the reviewer or its effort setting is unavailable, report it. Do not
+  substitute.
 - The change under review is the document, not a code diff. Approval covers
   the current document.
 - `sol-loop` stops early when edits are docs only. That does not apply here:
